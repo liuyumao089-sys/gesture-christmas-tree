@@ -57,6 +57,7 @@ Detection works on **relative ratios** (normalised by the wrist-to-knuckle dista
 | --- | --- |
 | Left-drag | Orbit the camera |
 | Scroll | Zoom |
+| On-screen "聚成树 / 散开" buttons | Fallback mode switch when there is no keyboard or hand tracking is unavailable |
 | <kbd>H</kbd> | Hide all UI (great for screenshots and wallpaper recordings) |
 | <kbd>T</kbd> / <kbd>S</kbd> | Switch between tree and scattered form |
 | <kbd>Esc</kbd> | Dismiss the intro overlay |

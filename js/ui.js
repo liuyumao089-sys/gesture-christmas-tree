@@ -20,10 +20,19 @@ export function initUI() {
     document.getElementById('save-btn').addEventListener('click', onSave);
     document.getElementById('help-btn').addEventListener('click', () => toggleOnboarding(true));
     document.getElementById('onboarding-close').addEventListener('click', () => toggleOnboarding(false));
+    document.getElementById('tree-btn').addEventListener('click', () => setMode('TREE'));
+    document.getElementById('scatter-btn').addEventListener('click', () => setMode('SCATTER'));
 
     window.addEventListener('keydown', onKeyDown);
 
     if (!isDemoMode() && !hasSeenOnboarding()) toggleOnboarding(true);
+}
+
+/** 手动切换形态（页面按钮 / 键盘共用），供没有键盘或手势不可用时使用。 */
+function setMode(mode) {
+    if (isDemoMode()) return;
+    STATE.mode = mode;
+    STATE.focusTarget = null;
 }
 
 /* ---------- 首次引导 ---------- */
@@ -93,12 +102,10 @@ function onKeyDown(e) {
             document.body.classList.toggle('ui-hidden-all');
             break;
         case 't':
-            STATE.mode = 'TREE';
-            STATE.focusTarget = null;
+            setMode('TREE');
             break;
         case 's':
-            STATE.mode = 'SCATTER';
-            STATE.focusTarget = null;
+            setMode('SCATTER');
             break;
     }
 }

@@ -148,11 +148,15 @@ input[type='file'] {
 #webcam {
     position: fixed;
     top: 0;
-    left: -10000px;
+    left: 0;
     width: 2px;
     height: 2px;
-    opacity: 0;
+    /* 必须留在视口内：移出屏幕或 display:none 时，iOS Safari 可能停止解码，
+       MediaPipe 就会永远收到空画面，状态只显示「未检测到手」。 */
+    opacity: 0.01;
     pointer-events: none;
+    z-index: 60;
+    object-fit: cover;
 }
 
 /* 状态条：保留手势/摄像头状态提示，但不再显示摄像头预览框 */

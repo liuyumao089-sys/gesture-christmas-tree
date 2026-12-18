@@ -14,6 +14,12 @@ import { setStatus } from './ui.js';
 const WASM_PATH = new URL('vendor/mediapipe/wasm', document.baseURI).href;
 const MODEL_PATH = new URL('vendor/mediapipe/hand_landmarker.task', document.baseURI).href;
 
+// iOS / iPadOS 的 Safari 对 WebGL 推理和后台视频解码更严格，
+// 这里优先用 CPU 推理，并保持视频元素在视口内但不显示。
+const IS_IOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 const MODE_LABEL = {
     TREE: '握拳 · 聚成树',
     SCATTER: '张开 · 星云',
@@ -34,11 +40,14 @@ export async function initGestures() {
 
     try {
         const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numHands: 1,
-        });
+        const preferredDelegate = IS_IOS ? 'CPU' : 'GPU';
+        try {
+            handLandmarker = await createHandLandmarker(vision, preferredDelegate);
+        } catch (err) {
+            if (preferredDelegate === 'CPU') throw err;
+            console.warn('[tree] GPU 手势识别初始化失败，改用 CPU 重试', err);
+            handLandmarker = await createHandLandmarker(vision, 'CPU');
+        }
     } catch (err) {
         console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
         disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
@@ -52,17 +61,60 @@ export async function initGestures() {
 
     try {
         const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+            audio: false,
+            video: {
+                // 手机默认使用前置摄像头；不指定时部分设备会对着背面，手不会入镜。
+                facingMode: { ideal: 'user' },
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 30 },
+            },
         });
         video.srcObject = stream;
-        video.addEventListener('loadeddata', predictWebcam, { once: true });
+        video.muted = true;
+        video.playsInline = true;
+
+        const firstFrame = new Promise((resolve) => {
+            if (video.readyState >= 2) resolve();
+            else video.addEventListener('loadeddata', resolve, { once: true });
+        });
+
+        // iOS Safari 需要显式 play()。隐藏的视频如果没有真正开始播放，
+        // 识别循环会一直拿到空帧，界面只会显示「未检测到手」。
+        try {
+            await video.play();
+        } catch (err) {
+            console.warn('[tree] 摄像头自动播放被拦截', err);
+            document.addEventListener(
+                'pointerdown',
+                () => {
+                    if (video.paused) video.play().catch(() => {});
+                },
+                { passive: true }
+            );
+        }
+
+        await Promise.race([
+            firstFrame,
+            new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
+
         setStatus('摄像头已开启，伸手试试');
+        predictWebcam();
         return true;
     } catch (err) {
         console.warn('[tree] 摄像头不可用', err);
         disableWebcamUI('摄像头不可用 · 鼠标仍可操作');
         return false;
     }
+}
+
+async function createHandLandmarker(vision, delegate) {
+    return HandLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: MODEL_PATH, delegate },
+        runningMode: 'VIDEO',
+        numHands: 1,
+    });
 }
 
 function disableWebcamUI(message) {
