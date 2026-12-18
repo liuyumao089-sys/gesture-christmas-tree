@@ -1,0 +1,14 @@
+{
+  "name": "gesture-christmas-tree",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild js/main.js --bundle --format=esm --target=es2017 --minify --outfile=js/app.bundle.js"
+  },
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "0.10.3",
+    "esbuild": "0.21.5",
+    "three": "0.160.0"
+  }
+}

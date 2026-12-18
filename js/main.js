@@ -91,4 +91,27 @@ function updateRotation(dt) {
     mainGroup.rotation.x = STATE.rotation.x;
 }
 
-boot();
+try {
+    boot();
+} catch (err) {
+    console.error('[tree] 启动失败', err);
+    showBootError();
+}
+
+/** 浏览器不支持 WebGL 等情况：给用户一句明确提示，而不是永远停在加载中。 */
+function showBootError() {
+    const loader = document.getElementById('loader');
+    if (!loader) return;
+
+    const spinner = loader.querySelector('.spinner');
+    const text = loader.querySelector('.loader-text');
+    if (spinner) spinner.style.display = 'none';
+    if (text) text.textContent = '场景加载失败';
+
+    const detail = document.createElement('p');
+    detail.textContent = '请刷新页面，或换用最新版 Chrome / Edge 浏览器。';
+    detail.style.cssText =
+        'color: rgba(212, 175, 55, 0.7); font-size: 12px; line-height: 1.6;' +
+        'margin: 14px 24px 0; text-align: center;';
+    loader.appendChild(detail);
+}

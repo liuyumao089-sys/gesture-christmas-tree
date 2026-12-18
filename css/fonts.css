@@ -1,0 +1,8 @@
+/* Cinzel 只用于英文标题；随仓库本地提供，避免 Google Fonts 阻塞页面。 */
+@font-face {
+    font-family: 'Cinzel';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../assets/fonts/cinzel-latin.woff2') format('woff2');
+}

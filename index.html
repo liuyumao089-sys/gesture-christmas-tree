@@ -17,20 +17,10 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/style.css">
 
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-            "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"
-        }
-    }
-    </script>
 </head>
 <body>
 
@@ -62,7 +52,7 @@
             </div>
             <p class="hint-text">
                 拖拽旋转 · 滚轮缩放<br>
-                H 隐藏界面 · T 聚成树 · S 散开 · D 调试
+                H 隐藏界面 · T 聚成树 · S 散开
             </p>
         </div>
     </div>
@@ -89,18 +79,20 @@
                 </li>
             </ul>
             <p class="onboarding-note">
+                摄像头只用于识别手势，不会在页面上显示画面。<br>
                 没有摄像头也能玩：拖拽旋转、滚轮缩放，<kbd>T</kbd> / <kbd>S</kbd> 切换形态。
             </p>
             <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
         </div>
     </div>
 
-    <div id="webcam-wrapper">
-        <video id="webcam" autoplay playsinline muted></video>
-        <div id="debug-info">—</div>
-        <div id="status-info">Initializing…</div>
-    </div>
+    <!-- 手势识别的视频输入：保留摄像头功能，但不在页面上显示画面 -->
+    <video id="webcam" autoplay playsinline muted aria-hidden="true"></video>
+    <div id="status-info" role="status" aria-live="polite">Initializing…</div>
 
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/app.bundle.js"></script>
+    <script nomodule>
+        document.querySelector('.loader-text').textContent = '浏览器版本过低，请升级浏览器后重试';
+    </script>
 </body>
 </html>

@@ -9,12 +9,10 @@ import { isDemoMode } from './demo.js';
 const SEEN_KEY = 'grand-luxury-tree:onboarded';
 
 let statusEl = null;
-let debugEl = null;
 let onboardingEl = null;
 
 export function initUI() {
     statusEl = document.getElementById('status-info');
-    debugEl = document.getElementById('debug-info');
     onboardingEl = document.getElementById('onboarding');
 
     document.getElementById('file-input').addEventListener('change', handleImageUpload);
@@ -94,10 +92,6 @@ function onKeyDown(e) {
             // 隐藏全部 UI，方便截图 / 录屏当壁纸
             document.body.classList.toggle('ui-hidden-all');
             break;
-        case 'd':
-            // 手势调试数值默认藏起来，需要调阈值时按 D 打开
-            document.body.classList.toggle('debug-visible');
-            break;
         case 't':
             STATE.mode = 'TREE';
             STATE.focusTarget = null;
@@ -114,11 +108,6 @@ function onKeyDown(e) {
 /** 面向用户的一行提示。 */
 export function setStatus(text) {
     if (statusEl) statusEl.textContent = text;
-}
-
-/** 手势原始数值，只有按过 D 才可见。 */
-export function setDebug(text) {
-    if (debugEl) debugEl.textContent = text;
 }
 
 export function hideLoader() {

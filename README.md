@@ -59,10 +59,11 @@
 | 滚轮 | 缩放 |
 | <kbd>H</kbd> | 隐藏所有 UI（截图 / 录屏当壁纸很棒） |
 | <kbd>T</kbd> / <kbd>S</kbd> | 手动切换「聚成树」/「散开」 |
-| <kbd>D</kbd> | 显示手势识别的调试数值 |
 | <kbd>Esc</kbd> | 关闭引导层 |
 
 > 摄像头是可选的。**拒绝授权、没有摄像头、或者手势模型加载失败，都不影响这棵树正常显示**，只是手势控制不可用，鼠标和键盘照常。
+>
+> 摄像头画面只作为手势识别的输入在后台处理，**页面上不显示摄像头预览**；页面左下角只保留一行状态提示。
 
 ## 🖼️ 换成自己的照片
 
@@ -112,11 +113,20 @@ python3 -m http.server 8000   # 或者：npx http-server .
 
 ## 🛠️ 用了什么 (Tech)
 
-纯前端，没有框架，没有打包工具，依赖通过 importmap 从 CDN 引入：
+纯前端，没有框架。Three.js 等脚本已打包为仓库内的 `js/app.bundle.js`，手势模型和 WASM 放在 `vendor/`，断网或外网受限时也能打开页面：
 
-* **[Three.js](https://threejs.org/) 0.160** — 3D 渲染、粒子系统、Bloom 后期
-* **[MediaPipe Tasks Vision](https://developers.google.com/mediapipe) 0.10** — 手势识别
+* **[Three.js](https://threejs.org/) 0.160** — 3D 渲染、粒子系统、Bloom 后期（已打包进 `js/app.bundle.js`）
+* **[MediaPipe Tasks Vision](https://developers.google.com/mediapipe) 0.10** — 手势识别（模型与 WASM 在 `vendor/mediapipe/`）
 * **原生 JS (ES Modules)** — 手搓核心逻辑
+
+> 如果朋友只是打不开 `github.io` 本身，那属于 GitHub Pages 的网络可达性问题，代码层面无法完全解决；可以换网络、换浏览器，或改用 Cloudflare Pages / Netlify 部署同一份文件。
+
+需要修改 `js/` 下的源码时，安装 Node.js 后运行：
+
+```bash
+npm install
+npm run build
+```
 
 ## 📁 项目结构
 
@@ -144,6 +154,8 @@ images/             放你自己的照片
 ## 📄 License
 
 MIT，见 [LICENSE](LICENSE)。
+
+项目内重新分发的第三方组件及字体许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 

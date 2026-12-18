@@ -59,10 +59,11 @@ Detection works on **relative ratios** (normalised by the wrist-to-knuckle dista
 | Scroll | Zoom |
 | <kbd>H</kbd> | Hide all UI (great for screenshots and wallpaper recordings) |
 | <kbd>T</kbd> / <kbd>S</kbd> | Switch between tree and scattered form |
-| <kbd>D</kbd> | Show gesture-detection debug values |
 | <kbd>Esc</kbd> | Dismiss the intro overlay |
 
 > The webcam is optional. **Denying permission, having no camera, or failing to load the hand model never blocks the tree** — you simply lose gesture control while mouse and keyboard keep working.
+>
+> The camera feed is only used as hand-tracking input and is **never shown on the page**; only a small status line remains at the bottom-left.
 
 ## 🖼️ Use your own photos
 
@@ -112,11 +113,18 @@ With VS Code, the `Live Server` extension works too: right-click `index.html` �
 
 ## 🛠️ Built with
 
-Pure front-end, no framework and no bundler — dependencies come from a CDN via importmap:
+Pure front-end, no framework. Three.js and the app code are bundled into `js/app.bundle.js`, and the hand model/WASM live under `vendor/mediapipe/`, so the page does not depend on external CDNs at runtime:
 
-* **[Three.js](https://threejs.org/) 0.160** — rendering, particle system, bloom
-* **[MediaPipe Tasks Vision](https://developers.google.com/mediapipe) 0.10** — hand tracking
+* **[Three.js](https://threejs.org/) 0.160** — rendering, particle system, bloom (bundled in `js/app.bundle.js`)
+* **[MediaPipe Tasks Vision](https://developers.google.com/mediapipe) 0.10** — hand tracking (model and WASM in `vendor/mediapipe/`)
 * **Vanilla JS (ES Modules)** — everything else, hand-rolled
+
+To change the source under `js/`, install Node.js and rebuild:
+
+```bash
+npm install
+npm run build
+```
 
 ## 📁 Project structure
 

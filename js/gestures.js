@@ -8,11 +8,11 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { CONFIG, STATE } from './config.js';
 import { particleSystem } from './particle.js';
-import { setStatus, setDebug } from './ui.js';
+import { setStatus } from './ui.js';
 
-const WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm';
-const MODEL_PATH =
-    'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// 模型和 WASM 全部随仓库发布，避免 CDN / Google 不可达时卡死或无法使用手势。
+const WASM_PATH = new URL('vendor/mediapipe/wasm', document.baseURI).href;
+const MODEL_PATH = new URL('vendor/mediapipe/hand_landmarker.task', document.baseURI).href;
 
 const MODE_LABEL = {
     TREE: '握拳 · 聚成树',
@@ -66,8 +66,10 @@ export async function initGestures() {
 }
 
 function disableWebcamUI(message) {
-    const wrapper = document.getElementById('webcam-wrapper');
-    if (wrapper) wrapper.style.display = 'none';
+    if (video?.srcObject) {
+        for (const track of video.srcObject.getTracks()) track.stop();
+        video.srcObject = null;
+    }
     setStatus(message);
 }
 
@@ -101,7 +103,6 @@ function processGestures(result) {
     if (!result.landmarks?.length) {
         STATE.hand.detected = false;
         setStatus('未检测到手');
-        setDebug('—');
         return;
     }
 
@@ -132,10 +133,6 @@ function processGestures(result) {
 
     const extensionRatio = avgTipDist / handSize;
     const pinchRatio = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) / handSize;
-
-    setDebug(
-        `size ${handSize.toFixed(3)} · ext ${extensionRatio.toFixed(2)} · pinch ${pinchRatio.toFixed(2)}`
-    );
 
     const g = CONFIG.gestures;
 

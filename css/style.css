@@ -144,45 +144,38 @@ input[type='file'] {
     pointer-events: none;
 }
 
-/* ============ 摄像头预览 ============ */
-#webcam-wrapper {
+/* ============ 手势识别视频（仅输入，不显示画面） ============ */
+#webcam {
+    position: fixed;
+    top: 0;
+    left: -10000px;
+    width: 2px;
+    height: 2px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 状态条：保留手势/摄像头状态提示，但不再显示摄像头预览框 */
+#status-info {
     position: absolute;
     bottom: 30px;
     left: 30px;
-    width: 280px;
-    height: 210px;
-    border: 1px solid rgba(212, 175, 55, 0.5);
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
-    border-radius: 4px;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 50;
-    background: #000;
-    transition: opacity 0.5s ease;
-}
-
-#webcam {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scaleX(-1); /* 镜像，符合照镜子的直觉 */
-}
-
-/* 状态条：默认只在摄像头预览下方显示一行简短提示 */
-#status-info {
-    position: absolute;
-    bottom: 5px;
-    left: 5px;
-    right: 5px;
+    max-width: min(380px, calc(100vw - 60px));
     color: rgba(212, 175, 55, 0.8);
     font-size: 10px;
+    line-height: 1.4;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 2px 5px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 3px;
+    padding: 6px 10px;
+    backdrop-filter: blur(4px);
     pointer-events: none;
+    z-index: 50;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: opacity 0.5s ease;
 }
 
 /* ============ 快捷键状态 ============ */
@@ -194,7 +187,7 @@ input[type='file'] {
  * 也能让按钮退出 Tab 顺序；延迟 0.5s 生效是为了不打断淡出动画。
  */
 .ui-hidden-all #ui-layer,
-.ui-hidden-all #webcam-wrapper {
+.ui-hidden-all #status-info {
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
@@ -211,24 +204,6 @@ input[type='file'] {
     pointer-events: none;
 }
 
-/* D：手势原始数值默认隐藏，调阈值时才打开 */
-#debug-info {
-    position: absolute;
-    top: 5px;
-    left: 5px;
-    display: none;
-    color: rgba(212, 175, 55, 0.9);
-    font-size: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: rgba(0, 0, 0, 0.6);
-    padding: 2px 5px;
-    pointer-events: none;
-}
-
-.debug-visible #debug-info {
-    display: block;
-}
-
 /* ============ 小屏适配 ============ */
 @media (max-width: 720px) {
     .controls-wrapper {
@@ -243,12 +218,12 @@ input[type='file'] {
     .upload-btn { flex: 1; }
     .hint-text { text-align: center; }
 
-    #webcam-wrapper {
-        width: 140px;
-        height: 105px;
+    #status-info {
+        top: 96px;
         bottom: auto;
-        top: 20px;
-        left: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: calc(100vw - 40px);
     }
 }
 
